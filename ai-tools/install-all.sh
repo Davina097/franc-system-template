@@ -52,7 +52,9 @@ fi
 echo ""
 echo "[3/8] Installing Bun..."
 if command -v bun &>/dev/null; then
-  echo "  Already installed: bun $(bun --version)"
+  echo "  Already installed: bun $(bun --version). Updating (gstack needs a recent Bun)..."
+  bun upgrade >/dev/null 2>&1 || true
+  echo "  Bun now: $(bun --version)"
 else
   if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "win32" ]]; then
     powershell -c "irm bun.sh/install.ps1 | iex"
@@ -91,7 +93,11 @@ elif [ -d "$G" ]; then
 else
   git -c core.longpaths=true clone --single-branch --depth 1 https://github.com/garrytan/gstack.git "$G" || echo "  WARNING: gstack clone failed, re-run this installer later."
 fi
-[ -x "$G/setup" ] && (cd "$G" && ./setup) || echo "  (gstack setup skipped or failed; the skills still load)"
+if [ -x "$G/setup" ] && (cd "$G" && ./setup > "$HOME/.claude/gstack-setup.log" 2>&1); then
+  echo "  gstack browser add-on built."
+else
+  echo "  gstack browser add-on: skipped (optional). All gstack skills still load. Details: ~/.claude/gstack-setup.log"
+fi
 cd "$BACKUP_DIR"
 echo "  gstack installed."
 

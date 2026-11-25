@@ -30,7 +30,13 @@ Write-Host "▶ Git:  $(git --version 2>$null)" -ForegroundColor Green
 Write-Host ""
 
 Write-Host "▶ Installing Claude Code…" -ForegroundColor Cyan
-npm install -g @anthropic-ai/claude-code
+Invoke-RestMethod 'https://claude.ai/install.ps1' | Invoke-Expression
+$lb = "$env:USERPROFILE\.local\bin"
+$up = [Environment]::GetEnvironmentVariable('Path','User')
+if ($up -notlike "*$lb*") { [Environment]::SetEnvironmentVariable('Path', "$up;$lb", 'User') }
+[Environment]::SetEnvironmentVariable('CLAUDE_CODE_GIT_BASH_PATH', 'C:\Program Files\Git\bin\bash.exe', 'User')
+$env:CLAUDE_CODE_GIT_BASH_PATH = 'C:\Program Files\Git\bin\bash.exe'
+$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User') + ";$lb"
 
 $dest = "$HOME\ai-software-factory"
 if (-Not (Test-Path $dest)) {
